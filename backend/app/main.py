@@ -18,6 +18,7 @@ import app.models.inventory_models  # Registrar modelos ORM de inventario TI
 import app.models.evidence_models  # Registrar modelos ORM de evidencias y cadena de custodia
 import app.models.analysis_models  # Registrar modelos ORM de análisis automático, catálogo de reglas y hallazgos/riesgos
 import app.models.report_models  # Registrar modelos ORM de dictámenes generados con IA y changelogs (Módulo 10)
+import app.models.security_audit_models  # Registrar modelos ORM de seguridad y trazabilidad
 from dotenv import load_dotenv
 import time
 
