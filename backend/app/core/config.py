@@ -26,7 +26,9 @@ class Settings(BaseSettings):
     def SQLALCHEMY_DATABASE_URI(self) -> str:
         if self.DATABASE_URL:
             if self.DATABASE_URL.startswith("postgres://"):
-                return self.DATABASE_URL.replace("postgres://", "postgresql://", 1)
+                return "postgresql+psycopg2://" + self.DATABASE_URL[len("postgres://"):]
+            if self.DATABASE_URL.startswith("postgresql://"):
+                return "postgresql+psycopg2://" + self.DATABASE_URL[len("postgresql://"):]
             return self.DATABASE_URL
         return f"postgresql+psycopg2://{self.DB_USER}:{self.DB_PASSWORD}@{self.DB_HOST}:{self.DB_PORT}/{self.DB_NAME}"
 

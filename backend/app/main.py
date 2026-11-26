@@ -19,10 +19,25 @@ import app.models.evidence_models  # Registrar modelos ORM de evidencias y caden
 import app.models.analysis_models  # Registrar modelos ORM de análisis automático, catálogo de reglas y hallazgos/riesgos
 import app.models.report_models  # Registrar modelos ORM de dictámenes generados con IA y changelogs (Módulo 10)
 from dotenv import load_dotenv
+import time
 
 load_dotenv()
+
+
+def _initialize_database(retries: int = 10, delay_seconds: int = 3) -> None:
+    for attempt in range(1, retries + 1):
+        try:
+            Base.metadata.create_all(bind=engine)
+            return
+        except Exception as exc:
+            print(f"[startup] PostgreSQL no disponible (intento {attempt}/{retries}): {exc}")
+            if attempt == retries:
+                raise
+            time.sleep(delay_seconds)
+
+
 # Inicializar los modelos en la base de datos (si hiciera falta alguna tabla nueva)
-Base.metadata.create_all(bind=engine)
+_initialize_database()
 
 app = FastAPI(
     title="API - Auditoría RRHH IA",
