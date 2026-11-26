@@ -1,0 +1,58 @@
+databases:
+  - name: auditoria-rh-db
+    plan: free
+    region: oregon
+    databaseName: auditoria_rh_db
+    user: auditoria_rh
+
+services:
+  - type: web
+    name: auditoria-rh-api
+    runtime: python
+    plan: free
+    region: oregon
+    rootDir: backend
+    buildCommand: pip install --upgrade pip && pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips='*'
+    healthCheckPath: /
+    initialDeployHook: python seed_auth.py
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.14.0"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: auditoria-rh-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ALGORITHM
+        value: HS256
+      - key: ACCESS_TOKEN_EXPIRE_MINUTES
+        value: "480"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: PUBLIC_API_URL
+        value: https://auditoria-rh-api.onrender.com
+
+  - type: web
+    name: auditoria-rh-web
+    runtime: static
+    rootDir: frontend
+    buildCommand: bash scripts/render_build.sh
+    staticPublishPath: build/web
+    envVars:
+      - key: FLUTTER_VERSION
+        value: "3.47.1"
+      - key: API_BASE_URL
+        fromService:
+          type: web
+          name: auditoria-rh-api
+          envVarKey: PUBLIC_API_URL
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /*
+        name: Cache-Control
+        value: no-cache
